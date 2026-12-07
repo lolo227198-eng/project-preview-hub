@@ -28,3 +28,24 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## App structure
+
+- Use a light Android activity theme and disable WebView automatic darkening with API guards so native rendering preserves the web artwork's colors.
+- Keep the imported Quran app and its feature modules under `src/quran/` and `src/routes/`, while preserving the host's `src/start.ts`, `src/router.tsx`, `src/server.ts`, and pinned TanStack versions so the existing preview runtime remains intact.
+- Keep Android launcher icon and splash assets synchronized with the supplied brand artwork across all density variants, so the installed app matches the web startup experience.
+- Android builds (`CAPACITOR_BUILD=1`, via `cap:sync`) switch TanStack Start to SPA mode with a prerendered `index.html`, because the APK loads files offline and has no server; web builds stay server-rendered.
+- The AdMob app ID must live in `android/app/src/main/AndroidManifest.xml` (via `@string/admob_app_id`) as well as `capacitor.config.ts`, because Google Mobile Ads crashes at launch without the manifest entry.
+- Illuminated Book answers go through `/api/public/illuminated-book` (CORS limited to the Capacitor local origins); the Android app calls the stable published URL because the offline APK has no server, so the site must be republished after answer-service changes.
+- Bundled murattal MP3s are VBR, so each file (and each split surah, before splitting) must carry a Xing header with TOC; without it players misreport total length and elapsed time.
+
+- Hadith books ship inside the APK, so on native they are read straight from the bundled files (no Cache API); on web, caching is best-effort and must never block reading.
+- Player auto-advance tags each audio source with its surah number so a stale source from the previous surah is never loaded or played.
+- The murattal player maps every MP3 frame of the loaded recitation and seeks by playing a blob slice from the exact frame (clock = slice start + element time), because the browser's 100-entry VBR seek table lands up to ~20 s off on long surahs.
+- Both recitation players use the shared media-clock hook and source identity; derive time from the audio element and seekable ranges, never estimated timers, to prevent drift and stale durations; the hook pins the total once known, because VBR seeks make the browser stretch it near the end.
+- Keep Qibla alignment in a pure angle-comparison helper with hysteresis, and expire missing sensor readings so the light cannot falsely remain green.
+- Keep app wording in the shared Arabic/English language provider and bundle the English Quran as per-surah modules, so language choice persists and the APK reads the translation offline.
+- Interstitials are preloaded and shown only synchronously with a page change (never when a load finishes later), and the shared banner-only path predicate is checked before showing, so no full-screen ad appears while the user stays on a page.
+- Fixed overlays and bottom sheets offset their bottom by `--ad-banner-height`, because the native banner is drawn over the WebView.
+- Load all application fonts from installed Fontsource packages in both stylesheets, using their declared family names, so APK text retains its typography without network access.
+- Resolve devotional content through the shared local translation dictionary, load language-specific bundled hadith/tafsir editions, and keep favorite IDs independent of language so switching never loses saved items.

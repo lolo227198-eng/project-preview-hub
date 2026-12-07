@@ -1,0 +1,1 @@
+English Ibn Kathir tafsir from https://github.com/spa5k/tafsir_api/tree/main/tafsir/en-tafisr-ibn-kathir . Arabic quotation blocks omitted in English display; original English translations and commentary retained. Arabic Al-Muyassar edition remains unchanged.
