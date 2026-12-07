@@ -3,7 +3,7 @@ import illuminatedBookAsset from "@/assets/home-buttons/illuminated-book-button.
 import minshawiHeaderUrl from "@/assets/minshawi-header-clear.webp";
 import { useLanguage } from "@/quran/components/language-provider";
 import { WelcomeGuide } from "@/quran/components/welcome-guide";
-import { BookOpen, Sparkles, Headphones, Compass, Clock, Heart } from "lucide-react";
+import { BookOpen, Sparkles, Headphones, Compass, Clock, Heart, HelpCircle } from "lucide-react";
 
 const homeBackground = `${import.meta.env.BASE_URL}quran-home-soft.jpg`;
 const buttonAsset = (name: string) =>
@@ -70,11 +70,17 @@ const homeButtons = [
     label: "التسابيح",
     testid: "link-tasbeeh",
   },
+  {
+    href: "/knowledge",
+    image: "quiz-new",
+    label: "ألغاز دينية وإسلامية",
+    testid: "link-knowledge",
+  },
 ] as const;
 
 export default function Home() {
   const { language, dir, t } = useLanguage();
-  const icons = [Headphones, Headphones, Sparkles, BookOpen, BookOpen, Clock, Compass, Heart, Heart, Sparkles];
+  const icons = [Headphones, Headphones, Sparkles, BookOpen, BookOpen, Clock, Compass, Heart, Heart, Sparkles, HelpCircle];
   return (
     <main
       className="quran-home-screen"
