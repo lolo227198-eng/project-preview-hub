@@ -41,7 +41,7 @@ export const isWrittenReaderPage = (path: string) => /^\/quran-written\/\d+\/?$/
 
 /** Prayer tools, recitation players and the written Quran reader permit banners only. */
 export const isBannerOnlyPage = (path: string) =>
-  isPlayerPage(path) || isWrittenReaderPage(path) || /^\/(prayer-times|qibla|knowledge\/play)\/?$/.test(path);
+  isPlayerPage(path) || isWrittenReaderPage(path) || /^\/(prayer-times|qibla|knowledge(?:\/play)?)\/?$/.test(path);
 
 /** The bottom banner shows on every page except the home page. */
 export const showsBanner = (path: string) => path !== "/" && path !== "";

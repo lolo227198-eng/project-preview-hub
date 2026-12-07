@@ -45,9 +45,21 @@ export function makeLevels(category: QuizCategoryId, questions: QuizQuestion[]):
     return q;
   };
   const join = (parts: AppText[], separator = " · "): AppText => text(parts.map(p => p.ar).join(separator), parts.map(p => p.en).join(separator));
+  // Non-repeating draw: easy questions come from the start of the bank, each used once per category;
+  // challenge parts come from the rest, consumed sequentially so no fact repeats within a stage
+  // and the same combination never appears twice.
+  const easyCount = LEVELS_PER_CATEGORY * STAGES_PER_LEVEL * 3;
+  const easyBank = questions.slice(0, Math.min(easyCount, Math.floor(questions.length / 2)));
+  const rest = questions.slice(easyBank.length);
+  const part = (n: number) => {
+    const cycle = Math.floor(n / rest.length);
+    const q = rest[(n + cycle * 7) % rest.length];
+    if (!q) throw new Error("Missing quiz question");
+    return q;
+  };
+  let cursor = 0;
   function challenge(index: number, count: 2 | 3, difficulty: QuestionDifficulty): QuizQuestion {
-    const bank = questions.slice(50);
-    const parts = Array.from({ length: count }, (_, offset) => bank[(index + offset * 17) % bank.length]).filter((q): q is QuizQuestion => Boolean(q));
+    const parts = Array.from({ length: count }, () => part(cursor++));
     const correct = index % 3;
     const answers = parts.map(q => q.options[q.correct] ?? q.options[0]);
     const distractor = (shift: number) => join(parts.map((q, i) => i === shift % count ? q.options[(q.correct + 1) % 3] ?? q.options[0] : answers[i] ?? q.options[0]));
@@ -69,7 +81,7 @@ export function makeLevels(category: QuizCategoryId, questions: QuizQuestion[]):
     difficulty: labels[level] ?? text("التحدّي", "Challenge"),
     stages: Array.from({ length: STAGES_PER_LEVEL }, (_, stage) => {
       const offset = level * STAGES_PER_LEVEL + stage;
-      const easy = Array.from({ length: 3 }, (_, i) => ({ ...at((offset * 3 + i) % 50), id: `${category}-easy-${offset * 3 + i}`, difficulty: "easy" as const }));
+      const easy = Array.from({ length: 3 }, (_, i) => ({ ...(easyBank[(offset * 3 + i) % easyBank.length] ?? at(offset * 3 + i)), id: `${category}-easy-${offset * 3 + i}`, difficulty: "easy" as const }));
       const hard = Array.from({ length: 4 }, (_, i) => challenge(offset * 4 + i, 2, "hard"));
       const veryHard = Array.from({ length: 3 }, (_, i) => challenge(offset * 3 + i, 3, "very-hard"));
       return [easy[0], hard[0], veryHard[0], hard[1], easy[1], veryHard[1], hard[2], easy[2], hard[3], veryHard[2]].filter((q): q is QuizQuestion => Boolean(q));
