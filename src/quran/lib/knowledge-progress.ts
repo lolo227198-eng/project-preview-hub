@@ -2,6 +2,7 @@ import {
   DAILY_QUESTION_POINTS,
   LEVEL_UNLOCK_COST,
   MAX_OPEN_LEVELS,
+  LEVELS_PER_CATEGORY,
   STAGES_PER_LEVEL,
   type QuizCategoryId,
 } from "./knowledge-types";
@@ -29,16 +30,16 @@ export const defaultKnowledgeProgress = (): KnowledgeProgress => ({
 
 const stageKey = (category: QuizCategoryId, level: number) => `${category}:${level}`;
 const cleanLevels = (value: unknown) => Array.isArray(value)
-  ? [...new Set(value.filter((n): n is number => Number.isInteger(n) && Number(n) >= 1 && Number(n) <= 3))].sort((a, b) => a - b)
+  ? [...new Set(value.filter((n): n is number => Number.isInteger(n) && Number(n) >= 1 && Number(n) <= LEVELS_PER_CATEGORY))].sort((a, b) => a - b)
   : [];
 
-export function completedLevels(progress: KnowledgeProgress, category: QuizCategoryId, levelCount = 3) {
+export function completedLevels(progress: KnowledgeProgress, category: QuizCategoryId, levelCount = LEVELS_PER_CATEGORY) {
   return Array.from({ length: levelCount }, (_, i) => i + 1).filter(level =>
     (progress.completedStages[stageKey(category, level)] ?? []).length >= STAGES_PER_LEVEL,
   );
 }
 
-export function openUnfinishedLevels(progress: KnowledgeProgress, category: QuizCategoryId, levelCount = 3) {
+export function openUnfinishedLevels(progress: KnowledgeProgress, category: QuizCategoryId, levelCount = LEVELS_PER_CATEGORY) {
   const completed = new Set(completedLevels(progress, category, levelCount));
   return progress.unlocked[category].filter(level => !completed.has(level));
 }
@@ -66,7 +67,7 @@ export function completeStage(
   category: QuizCategoryId,
   level: number,
   stage: number,
-  levelCount = 3,
+  levelCount = LEVELS_PER_CATEGORY,
 ): KnowledgeProgress {
   if (!isStageUnlocked(progress, category, level, stage)) return progress;
   const key = stageKey(category, level);
@@ -85,7 +86,7 @@ export type UnlockCheck =
   | { ok: true; level: number }
   | { ok: false; reason: "points" | "limit" | "none" | "sequence" };
 
-export function checkPointUnlock(progress: KnowledgeProgress, category: QuizCategoryId, levelCount = 3): UnlockCheck {
+export function checkPointUnlock(progress: KnowledgeProgress, category: QuizCategoryId, levelCount = LEVELS_PER_CATEGORY): UnlockCheck {
   const unlocked = progress.unlocked[category];
   const level = Array.from({ length: levelCount }, (_, i) => i + 1).find(n => !unlocked.includes(n));
   if (!level) return { ok: false, reason: "none" };
@@ -97,7 +98,7 @@ export function checkPointUnlock(progress: KnowledgeProgress, category: QuizCate
   return { ok: true, level };
 }
 
-export function unlockWithPoints(progress: KnowledgeProgress, category: QuizCategoryId, levelCount = 3): KnowledgeProgress {
+export function unlockWithPoints(progress: KnowledgeProgress, category: QuizCategoryId, levelCount = LEVELS_PER_CATEGORY): KnowledgeProgress {
   const check = checkPointUnlock(progress, category, levelCount);
   if (!check.ok) return progress;
   return {
@@ -112,7 +113,12 @@ export function addKnowledgePoints(progress: KnowledgeProgress, amount: number) 
 }
 
 export function shouldShowDaily(lastShownAt: number, now: number) {
-  return !Number.isFinite(lastShownAt) || lastShownAt <= 0 || now - lastShownAt >= DAILY_INTERVAL_MS;
+  return Number.isFinite(lastShownAt) && lastShownAt > 0 && now - lastShownAt >= DAILY_INTERVAL_MS;
+}
+
+/** Start the daily clock without opening or counting a window on first launch. */
+export function initializeDailyClock(progress: KnowledgeProgress, now: number): KnowledgeProgress {
+  return progress.dailyLastShownAt > 0 ? progress : { ...progress, dailyLastShownAt: now };
 }
 
 export function markDailyShown(progress: KnowledgeProgress, now: number): KnowledgeProgress {
@@ -133,7 +139,7 @@ export function sanitizeKnowledgeProgress(value: unknown): KnowledgeProgress {
   const completedStages: Record<string, number[]> = {};
   if (raw.completedStages && typeof raw.completedStages === "object") {
     for (const [key, stages] of Object.entries(raw.completedStages)) {
-      if (!/^(fiqh|quran|history|mixed):[1-3]$/.test(key) || !Array.isArray(stages)) continue;
+      if (!/^(fiqh|quran|history|mixed):[1-5]$/.test(key) || !Array.isArray(stages)) continue;
       completedStages[key] = [...new Set(stages.filter(n => Number.isInteger(n) && n >= 1 && n <= STAGES_PER_LEVEL))];
     }
   }

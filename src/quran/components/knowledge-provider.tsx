@@ -6,6 +6,7 @@ import {
   completeStage,
   defaultKnowledgeProgress,
   markDailyShown,
+  initializeDailyClock,
   sanitizeKnowledgeProgress,
   unlockWithPoints,
   type KnowledgeProgress,
@@ -31,8 +32,8 @@ export function KnowledgeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(KNOWLEDGE_STORAGE_KEY);
-      if (saved) setProgress(sanitizeKnowledgeProgress(JSON.parse(saved)));
-    } catch { /* A fresh local game remains available when storage is restricted. */ }
+      setProgress(initializeDailyClock(saved ? sanitizeKnowledgeProgress(JSON.parse(saved)) : defaultKnowledgeProgress(), Date.now()));
+    } catch { setProgress(initializeDailyClock(defaultKnowledgeProgress(), Date.now())); }
     finally { setReady(true); }
   }, []);
 

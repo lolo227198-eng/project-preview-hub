@@ -49,3 +49,6 @@ use the editor.
 - Fixed overlays and bottom sheets offset their bottom by `--ad-banner-height`, because the native banner is drawn over the WebView.
 - Load all application fonts from installed Fontsource packages in both stylesheets, using their declared family names, so APK text retains its typography without network access.
 - Resolve devotional content through the shared local translation dictionary, load language-specific bundled hadith/tafsir editions, and keep favorite IDs independent of language so switching never loses saved items.
+
+- Build all quiz levels from shared bank templates with explicit per-question difficulty and stage quotas, so content, progression and saved levels use the same rules.
+- Initialize the daily question clock when local progress is first loaded without incrementing the display count, so startup cannot compete with first-run onboarding.

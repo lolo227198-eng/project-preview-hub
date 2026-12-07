@@ -602,3 +602,40 @@
   vertical-align: middle;
   margin: 0 2px;
 }
+
+/* Knowledge game: emerald, sky, gold and coral semantic roles. */
+:root {
+  --quiz-easy: 152 43% 30%;
+  --quiz-easy-surface: 150 45% 94%;
+  --quiz-hard: 202 58% 35%;
+  --quiz-hard-surface: 200 65% 95%;
+  --quiz-expert: 12 60% 43%;
+  --quiz-expert-surface: 12 70% 96%;
+  --quiz-shadow: 0 3px 0 hsl(var(--border) / .4);
+}
+.home-quiz-button img {
+  aspect-ratio: 883 / 190;
+  object-fit: fill;
+  filter: brightness(1.065) saturate(.72);
+}
+.quiz-screen { letter-spacing: 0; }
+.quiz-trophy { color: hsl(var(--accent-foreground)); background: hsl(var(--accent) / .22); }
+.quiz-category { color: hsl(var(--primary)); background: hsl(var(--muted) / .45); border: 1px solid transparent; }
+.quiz-category-active { color: hsl(var(--primary-foreground)); background: hsl(var(--primary)); border-color: hsl(var(--primary)); }
+.quiz-level { box-shadow: var(--quiz-shadow); }
+.quiz-level-number, .quiz-stage-ready { color: hsl(var(--quiz-hard)); background: hsl(var(--quiz-hard-surface)); }
+.quiz-level[data-level="2"] .quiz-level-number { color: hsl(var(--quiz-easy)); background: hsl(var(--quiz-easy-surface)); }
+.quiz-level[data-level="3"] .quiz-level-number { color: hsl(var(--accent-foreground)); background: hsl(var(--accent) / .2); }
+.quiz-level[data-level="4"] .quiz-level-number { color: hsl(var(--quiz-expert)); background: hsl(var(--quiz-expert-surface)); }
+.quiz-level[data-level="5"] .quiz-level-number { color: hsl(var(--primary-foreground)); background: hsl(var(--primary)); }
+.quiz-stage-done, .quiz-answer-correct { color: hsl(var(--quiz-easy)); background: hsl(var(--quiz-easy-surface)); border-color: hsl(var(--quiz-easy) / .5); }
+.quiz-stage-ready { border: 1px solid hsl(var(--quiz-hard) / .2); box-shadow: 0 3px 0 hsl(var(--quiz-hard) / .18); }
+.quiz-easy-text { color: hsl(var(--quiz-easy)); }
+.quiz-hard-text { color: hsl(var(--quiz-hard)); }
+.quiz-expert-text { color: hsl(var(--quiz-expert)); }
+.quiz-easy { color: hsl(var(--quiz-easy)); background: hsl(var(--quiz-easy-surface)); }
+.quiz-hard { color: hsl(var(--quiz-hard)); background: hsl(var(--quiz-hard-surface)); }
+.quiz-very-hard { color: hsl(var(--quiz-expert)); background: hsl(var(--quiz-expert-surface)); }
+.quiz-stage, .quiz-answer { transition: transform 150ms ease, background-color 150ms ease; }
+.quiz-stage:active, .quiz-answer:active { transform: translateY(2px); }
+@media (prefers-reduced-motion: reduce) { .quiz-stage, .quiz-answer { transition: none; } }

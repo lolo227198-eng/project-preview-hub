@@ -1,8 +1,8 @@
 export type AppLanguage = "ar" | "en";
 export const LANGUAGE_KEY = "quran-app-language";
-export function resolveLanguage(saved: string | null, device: string): AppLanguage {
+export function resolveLanguage(saved: string | null, _device: string): AppLanguage {
   if (saved === "ar" || saved === "en") return saved;
-  return device.toLowerCase().startsWith("en") ? "en" : "ar";
+  return "ar";
 }
 export function questionLanguage(question: string): AppLanguage {
   const arabic = question.match(/[\u0621-\u064A]/g)?.length ?? 0;

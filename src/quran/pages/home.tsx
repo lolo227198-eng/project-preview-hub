@@ -11,6 +11,13 @@ const buttonAsset = (name: string) =>
 
 const homeButtons = [
   {
+    href: "/knowledge",
+    image: "quiz-new",
+    label: "ألغاز دينية وإسلامية",
+    testid: "link-knowledge",
+  },
+
+  {
     href: "/quran-audio",
     image: "offline-new",
     label: "القرآن الكريم مرتل بدون نت",
@@ -70,17 +77,11 @@ const homeButtons = [
     label: "التسابيح",
     testid: "link-tasbeeh",
   },
-  {
-    href: "/knowledge",
-    image: "quiz-new",
-    label: "ألغاز دينية وإسلامية",
-    testid: "link-knowledge",
-  },
 ] as const;
 
 export default function Home() {
   const { language, dir, t } = useLanguage();
-  const icons = [Headphones, Headphones, Sparkles, BookOpen, BookOpen, Clock, Compass, Heart, Heart, Sparkles, HelpCircle];
+  const icons = [HelpCircle, Headphones, Headphones, Sparkles, BookOpen, BookOpen, Clock, Compass, Heart, Heart, Sparkles];
   return (
     <main
       className="quran-home-screen"
@@ -121,7 +122,7 @@ export default function Home() {
             <Link
               key={button.href}
               href={button.href}
-              className="home-image-button"
+              className={`home-image-button ${button.href === "/knowledge" ? "home-quiz-button" : ""}`}
               data-testid={button.testid}
               aria-label={t(button.label)}
             >

@@ -25,13 +25,13 @@ export function DailyQuestion() {
 
   useEffect(() => {
     if (!ready || checked.current || path.startsWith("/knowledge/play")) return;
-    checked.current = true;
     const now = Date.now();
-    if (!shouldShowDaily(progress.dailyLastShownAt, now)) return;
+    if (!shouldShowDaily(progress.dailyLastShownAt, now)) { checked.current = true; return; }
     // Wait for the startup screen to finish before opening.
     const timer = setTimeout(() => {
+      checked.current = true;
       setShow(progress.dailyShows + 1);
-      recordDailyShown(now);
+      recordDailyShown(Date.now());
       setOpen(true);
     }, 3500);
     return () => clearTimeout(timer);
@@ -40,7 +40,8 @@ export function DailyQuestion() {
   if (!open) return null;
   const machine = show % 2 === 1;
   const name = machine ? "question-machine" : "question-orb";
-  const q = dailyPool[(show * 7) % dailyPool.length]!;
+  const q = dailyPool[(show * 7) % dailyPool.length];
+  if (!q) return null;
   const base = import.meta.env.BASE_URL;
 
   function start() {

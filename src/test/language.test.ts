@@ -7,8 +7,8 @@ describe("Arabic and English app language", () => {
     expect(resolveLanguage("ar", "en-US")).toBe("ar");
     expect(resolveLanguage("en", "ar-SA")).toBe("en");
   });
-  it("uses English on English phones and Arabic otherwise", () => {
-    expect(resolveLanguage(null, "en-GB")).toBe("en");
+  it("never switches automatically based on phone language", () => {
+    expect(resolveLanguage(null, "en-GB")).toBe("ar");
     expect(resolveLanguage(null, "fr-FR")).toBe("ar");
   });
   it("answers in the language of the question", () => {

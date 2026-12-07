@@ -1,19 +1,17 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { CheckCircle2, XCircle, Lock } from "lucide-react";
+import { CheckCircle2, XCircle, Lock, ArrowLeft, ArrowRight, Trophy, RotateCcw, Star } from "lucide-react";
+import { Button } from "@/quran/components/ui/button";
 import { useLanguage } from "@/quran/components/language-provider";
 import { useKnowledge } from "@/quran/components/knowledge-provider";
 import { getCategory } from "@/quran/data/knowledge-categories";
 import { isStageUnlocked } from "@/quran/lib/knowledge-progress";
 import type { AppText, QuizCategoryId } from "@/quran/lib/knowledge-types";
-
-/** A stage passes with at least this many correct answers out of 10. */
 export const PASS_SCORE = 7;
-
 export default function QuizPlay({ category, level, stage }: { category: QuizCategoryId; level: number; stage: number }) {
   const { language, dir } = useLanguage();
   const L = (t: AppText) => t[language];
-  const tr = (ar: string, en: string) => (language === "ar" ? ar : en);
+  const tr = (ar: string, en: string) => language === "ar" ? ar : en;
   const { progress, ready, finishStage } = useKnowledge();
   const cat = getCategory(category);
   const questions = cat.levels[level - 1]?.stages[stage - 1] ?? [];
@@ -21,69 +19,43 @@ export default function QuizPlay({ category, level, stage }: { category: QuizCat
   const [chosen, setChosen] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
-  const back = <Link to="/knowledge" className="rounded-full border border-border bg-card px-5 py-2 text-sm font-semibold text-primary">{tr("العودة إلى المستويات", "Back to levels")}</Link>;
-
+  const Back = dir === "rtl" ? ArrowRight : ArrowLeft;
+  const back = <Button asChild variant="ghost" className="text-primary"><Link to="/knowledge"><Back />{tr("المستويات", "Levels")}</Link></Button>;
   if (ready && !isStageUnlocked(progress, category, level, stage) && !finished) {
     return <main dir={dir} className="flex min-h-[70vh] flex-col items-center justify-center gap-4 px-6 text-center"><Lock className="size-10 text-muted-foreground" /><p className="text-primary">{tr("هذه المرحلة مغلقة بعد.", "This stage is still locked.")}</p>{back}</main>;
   }
   const q = questions[index];
   if (finished || !q) {
     const passed = score >= PASS_SCORE;
-    return (
-      <main dir={dir} className="flex min-h-[70vh] flex-col items-center justify-center gap-4 px-6 text-center">
-        {passed ? <CheckCircle2 className="size-14 text-accent" /> : <XCircle className="size-14 text-destructive" />}
-        <h1 className="font-serif text-2xl font-bold text-primary">{passed ? tr("أحسنت! اجتزت المرحلة", "Well done! Stage passed") : tr("حاول مرة أخرى", "Try again")}</h1>
-        <p className="text-muted-foreground">{tr(`نتيجتك ${score} من ${questions.length}`, `You scored ${score} of ${questions.length}`)}{!passed && tr(` — تحتاج ${PASS_SCORE} على الأقل`, ` — you need at least ${PASS_SCORE}`)}</p>
-        <div className="flex flex-wrap justify-center gap-2">
-          {!passed && <button onClick={() => { setIndex(0); setScore(0); setChosen(null); setFinished(false); }} className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground">{tr("إعادة المرحلة", "Retry stage")}</button>}
-          {back}
-        </div>
-      </main>
-    );
+    return <main dir={dir} className="quiz-screen mx-auto flex min-h-[80vh] max-w-xl flex-col items-center justify-center gap-5 px-4 text-center">
+      <span className={`grid size-24 place-items-center rounded-full ${passed ? "quiz-stage-done" : "bg-destructive/10 text-destructive"}`}>{passed ? <Trophy className="size-12" /> : <RotateCcw className="size-12" />}</span>
+      <div className="flex gap-2 text-accent">{[1, 2, 3].map(n => <Star key={n} className={`size-7 ${score >= n * 3 ? "fill-current" : "opacity-30"}`} />)}</div>
+      <h1 className="font-serif text-3xl font-bold text-primary">{passed ? tr("أحسنت! اجتزت المرحلة", "Well done! Stage passed") : tr("اقتربت! حاول مرة أخرى", "So close! Try again")}</h1>
+      <p className="text-2xl font-bold text-primary">{score}/{questions.length}</p>
+      {!passed && <p className="text-sm text-muted-foreground">{tr(`تحتاج ${PASS_SCORE} إجابات صحيحة للاجتياز`, `You need ${PASS_SCORE} correct answers to pass`)}</p>}
+      <div className="flex flex-wrap justify-center gap-3">{!passed && <Button onClick={() => { setIndex(0); setScore(0); setChosen(null); setFinished(false); }}><RotateCcw />{tr("إعادة المرحلة", "Retry stage")}</Button>}{back}</div>
+    </main>;
   }
-
-  function answer(i: number) {
-    if (chosen !== null) return;
-    setChosen(i);
-    if (i === q!.correct) setScore(s => s + 1);
-  }
+  function answer(i: number) { if (chosen !== null || !q) return; setChosen(i); if (i === q.correct) setScore(s => s + 1); }
   function next() {
-    if (index + 1 >= questions.length) {
-      const total = score;
-      if (total >= PASS_SCORE) finishStage(category, level, stage);
-      setFinished(true);
-      return;
-    }
-    setIndex(index + 1);
-    setChosen(null);
+    if (chosen === null) return;
+    if (index + 1 >= questions.length) { if (score >= PASS_SCORE) finishStage(category, level, stage); setFinished(true); return; }
+    setIndex(index + 1); setChosen(null);
   }
-
-  return (
-    <main dir={dir} className="mx-auto flex min-h-screen max-w-xl flex-col px-4 pb-[calc(7rem+var(--ad-banner-height,0px))] pt-6">
-      <div className="mb-3 flex items-center justify-between text-xs text-muted-foreground">
-        <span>{L(cat.title)} · {tr(`المستوى ${level} · المرحلة ${stage}`, `Level ${level} · Stage ${stage}`)}</span>
-        <span>{index + 1}/{questions.length}</span>
-      </div>
-      <div className="mb-6 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-accent transition-all" style={{ width: `${((index + (chosen !== null ? 1 : 0)) / questions.length) * 100}%` }} /></div>
-      <h1 className="mb-6 rounded-2xl border border-border bg-card p-5 text-center text-lg font-bold leading-8 text-primary shadow-sm">{L(q.prompt)}</h1>
-      <div className="space-y-3">
-        {q.options.map((opt, i) => {
-          const state = chosen === null ? "" : i === q.correct ? "border-accent bg-accent/15" : i === chosen ? "border-destructive bg-destructive/10" : "opacity-60";
-          return (
-            <button key={i} onClick={() => answer(i)} className={`flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-background p-4 text-start font-semibold text-primary transition ${state}`}>
-              <span className="min-w-0">{L(opt)}</span>
-              {chosen !== null && i === q.correct && <CheckCircle2 className="size-5 shrink-0 text-accent" />}
-              {chosen === i && i !== q.correct && <XCircle className="size-5 shrink-0 text-destructive" />}
-            </button>
-          );
-        })}
-      </div>
-      {chosen !== null && (
-        <div className="mt-5 space-y-4">
-          <p className="rounded-xl bg-muted p-3 text-sm leading-6 text-primary">{chosen === q.correct ? tr("إجابة صحيحة ✓ ", "Correct ✓ ") : tr("إجابة خاطئة ✗ ", "Wrong ✗ ")}{L(q.explanation)}</p>
-          <button onClick={next} className="w-full rounded-full bg-primary py-3 font-semibold text-primary-foreground">{index + 1 >= questions.length ? tr("عرض النتيجة", "See result") : tr("السؤال التالي", "Next question")}</button>
-        </div>
-      )}
-    </main>
-  );
+  const difficulty = q.difficulty === "hard" ? tr("صعب", "Hard") : q.difficulty === "very-hard" ? tr("صعب جدًا", "Very hard") : tr("سهل", "Easy");
+  return <main dir={dir} className="quiz-screen mx-auto min-h-screen max-w-xl px-1 pb-[calc(3rem+var(--ad-banner-height,0px))] pt-3">
+    <div className="mb-4 flex items-center justify-between gap-2">{back}<span className="flex items-center gap-1 text-sm font-bold text-accent"><Star className="size-4" />{score}</span></div>
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>{L(cat.title)} · {tr(`المستوى ${level} · المرحلة ${stage}`, `Level ${level} · Stage ${stage}`)}</span><span>{index + 1}/{questions.length}</span></div>
+    <div className="mb-6 grid grid-cols-10 gap-1" aria-label={tr("تقدم الأسئلة", "Question progress")}>{questions.map((item, i) => <span key={item.id} className={`h-2 rounded-full ${i < index || i === index && chosen !== null ? "bg-primary" : i === index ? "bg-accent" : "bg-muted"}`} />)}</div>
+    <span className={`quiz-difficulty inline-flex rounded-full px-3 py-1 text-xs font-bold quiz-${q.difficulty ?? "easy"}`}>{difficulty}</span>
+    <h1 className="mb-6 mt-4 whitespace-pre-line font-serif text-2xl font-bold leading-9 text-primary">{L(q.prompt)}</h1>
+    <div className="space-y-3">{q.options.map((opt, i) => {
+      const state = chosen === null ? "border-border bg-card" : i === q.correct ? "quiz-answer-correct" : i === chosen ? "border-destructive bg-destructive/10" : "border-border bg-card opacity-60";
+      return <Button key={i} disabled={chosen !== null} variant="ghost" onClick={() => answer(i)} className={`quiz-answer h-auto w-full justify-between whitespace-normal rounded-lg border p-4 text-start text-sm font-semibold leading-7 text-primary disabled:opacity-100 ${state}`}>
+        <span className="flex min-w-0 items-start gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-xs">{language === "ar" ? ["أ", "ب", "ج"][i] : ["A", "B", "C"][i]}</span><span className="min-w-0">{L(opt)}</span></span>
+        {chosen !== null && i === q.correct && <CheckCircle2 className="shrink-0 text-primary" />}{chosen === i && i !== q.correct && <XCircle className="shrink-0 text-destructive" />}
+      </Button>;
+    })}</div>
+    {chosen !== null && <div className="mt-5 space-y-4" aria-live="polite"><p className="whitespace-pre-line rounded-lg bg-muted/50 p-4 text-sm leading-7 text-primary"><strong>{chosen === q.correct ? tr("إجابة صحيحة! ✓\n", "Correct! ✓\n") : tr("لا بأس، تعلّمت شيئًا جديدًا ✨\n", "A new thing learned ✨\n")}</strong>{L(q.explanation)}</p><Button onClick={next} className="w-full py-3">{index + 1 >= questions.length ? tr("عرض النتيجة", "See result") : tr("السؤال التالي", "Next question")}{dir === "rtl" ? <ArrowLeft /> : <ArrowRight />}</Button></div>}
+  </main>;
 }
