@@ -1,6 +1,6 @@
 # Tasks
 
-- [ ] Knowledge game: four categories; three increasingly difficult levels per category; five sequential 10-question stages per level; at most two unfinished levels available; completion or 300 points unlocks; daily alternating machine/orb question awards 5 points; rewarded ad awards 30; no level-answer points; question play is banner-only; verify full flow.
+- [x] Knowledge game (stage pass = 7/10): four categories; three increasingly difficult levels per category; five sequential 10-question stages per level; at most two unfinished levels available; completion or 300 points unlocks; daily alternating machine/orb question awards 5 points; rewarded ad awards 30; no level-answer points; question play is banner-only; verify full flow.
 
 - [ ] Complete English interface and content localization, preserve Arabic written Quran, remove duplicate home privacy link.
 

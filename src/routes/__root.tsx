@@ -17,6 +17,8 @@ import { Toaster } from "../quran/components/ui/toaster";
 import { TooltipProvider } from "../quran/components/ui/tooltip";
 import { StartupScreen } from "../quran/components/startup-screen";
 import { LanguageProvider } from "../quran/components/language-provider";
+import { KnowledgeProvider } from "../quran/components/knowledge-provider";
+import { DailyQuestion } from "../quran/components/daily-question";
 
 function NotFoundComponent() {
   return (
@@ -136,13 +138,16 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
+      <KnowledgeProvider>
       <TooltipProvider>
         <Layout>
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
         </Layout>
+        <DailyQuestion />
         <Toaster />
       </TooltipProvider>
+      </KnowledgeProvider>
       </LanguageProvider>
     </QueryClientProvider>
   );

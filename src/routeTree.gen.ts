@@ -14,7 +14,6 @@ import { Route as AsmaHusnaRouteImport } from './routes/asma-husna'
 import { Route as DuasRouteImport } from './routes/duas'
 import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as IlluminatedBookRouteImport } from './routes/illuminated-book'
-import { Route as KnowledgeRouteImport } from './routes/knowledge'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PrayerTimesRouteImport } from './routes/prayer-times'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -27,6 +26,8 @@ import { Route as AdhkarCategoryRouteImport } from './routes/adhkar/$category'
 import { Route as HadithIndexRouteImport } from './routes/hadith/index'
 import { Route as HadithBookRouteImport } from './routes/hadith/$book'
 import { Route as HadithFavoritesRouteImport } from './routes/hadith/favorites'
+import { Route as KnowledgeIndexRouteImport } from './routes/knowledge.index'
+import { Route as KnowledgePlayRouteImport } from './routes/knowledge.play'
 import { Route as QuranAudioIndexRouteImport } from './routes/quran-audio/index'
 import { Route as QuranAudioNumberRouteImport } from './routes/quran-audio/$number'
 import { Route as QuranEnglishIndexRouteImport } from './routes/quran-english.index'
@@ -63,11 +64,6 @@ const FavoritesRoute = FavoritesRouteImport.update({
 const IlluminatedBookRoute = IlluminatedBookRouteImport.update({
   id: '/illuminated-book',
   path: '/illuminated-book',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KnowledgeRoute = KnowledgeRouteImport.update({
-  id: '/knowledge',
-  path: '/knowledge',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotificationsRoute = NotificationsRouteImport.update({
@@ -128,6 +124,16 @@ const HadithBookRoute = HadithBookRouteImport.update({
 const HadithFavoritesRoute = HadithFavoritesRouteImport.update({
   id: '/hadith/favorites',
   path: '/hadith/favorites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KnowledgeIndexRoute = KnowledgeIndexRouteImport.update({
+  id: '/knowledge/',
+  path: '/knowledge/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KnowledgePlayRoute = KnowledgePlayRouteImport.update({
+  id: '/knowledge/play',
+  path: '/knowledge/play',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QuranAudioIndexRoute = QuranAudioIndexRouteImport.update({
@@ -198,7 +204,6 @@ export interface FileRoutesByFullPath {
   '/duas': typeof DuasRoute
   '/favorites': typeof FavoritesRoute
   '/illuminated-book': typeof IlluminatedBookRoute
-  '/knowledge': typeof KnowledgeRoute
   '/notifications': typeof NotificationsRoute
   '/prayer-times': typeof PrayerTimesRoute
   '/privacy': typeof PrivacyRoute
@@ -209,6 +214,7 @@ export interface FileRoutesByFullPath {
   '/adhkar/$category': typeof AdhkarCategoryRoute
   '/hadith/$book': typeof HadithBookRoute
   '/hadith/favorites': typeof HadithFavoritesRoute
+  '/knowledge/play': typeof KnowledgePlayRoute
   '/quran-audio/$number': typeof QuranAudioNumberRoute
   '/quran-english/$number': typeof QuranEnglishNumberRoute
   '/quran-tajweed/$number': typeof QuranTajweedNumberRoute
@@ -217,6 +223,7 @@ export interface FileRoutesByFullPath {
   '/tafsir/$number': typeof TafsirNumberRoute
   '/adhkar/': typeof AdhkarIndexRoute
   '/hadith/': typeof HadithIndexRoute
+  '/knowledge/': typeof KnowledgeIndexRoute
   '/quran-audio/': typeof QuranAudioIndexRoute
   '/quran-english/': typeof QuranEnglishIndexRoute
   '/quran-tajweed/': typeof QuranTajweedIndexRoute
@@ -230,7 +237,6 @@ export interface FileRoutesByTo {
   '/duas': typeof DuasRoute
   '/favorites': typeof FavoritesRoute
   '/illuminated-book': typeof IlluminatedBookRoute
-  '/knowledge': typeof KnowledgeRoute
   '/notifications': typeof NotificationsRoute
   '/prayer-times': typeof PrayerTimesRoute
   '/privacy': typeof PrivacyRoute
@@ -241,6 +247,7 @@ export interface FileRoutesByTo {
   '/adhkar/$category': typeof AdhkarCategoryRoute
   '/hadith/$book': typeof HadithBookRoute
   '/hadith/favorites': typeof HadithFavoritesRoute
+  '/knowledge/play': typeof KnowledgePlayRoute
   '/quran-audio/$number': typeof QuranAudioNumberRoute
   '/quran-english/$number': typeof QuranEnglishNumberRoute
   '/quran-tajweed/$number': typeof QuranTajweedNumberRoute
@@ -249,6 +256,7 @@ export interface FileRoutesByTo {
   '/tafsir/$number': typeof TafsirNumberRoute
   '/adhkar': typeof AdhkarIndexRoute
   '/hadith': typeof HadithIndexRoute
+  '/knowledge': typeof KnowledgeIndexRoute
   '/quran-audio': typeof QuranAudioIndexRoute
   '/quran-english': typeof QuranEnglishIndexRoute
   '/quran-tajweed': typeof QuranTajweedIndexRoute
@@ -263,7 +271,6 @@ export interface FileRoutesById {
   '/duas': typeof DuasRoute
   '/favorites': typeof FavoritesRoute
   '/illuminated-book': typeof IlluminatedBookRoute
-  '/knowledge': typeof KnowledgeRoute
   '/notifications': typeof NotificationsRoute
   '/prayer-times': typeof PrayerTimesRoute
   '/privacy': typeof PrivacyRoute
@@ -274,6 +281,7 @@ export interface FileRoutesById {
   '/adhkar/$category': typeof AdhkarCategoryRoute
   '/hadith/$book': typeof HadithBookRoute
   '/hadith/favorites': typeof HadithFavoritesRoute
+  '/knowledge/play': typeof KnowledgePlayRoute
   '/quran-audio/$number': typeof QuranAudioNumberRoute
   '/quran-english/$number': typeof QuranEnglishNumberRoute
   '/quran-tajweed/$number': typeof QuranTajweedNumberRoute
@@ -282,6 +290,7 @@ export interface FileRoutesById {
   '/tafsir/$number': typeof TafsirNumberRoute
   '/adhkar/': typeof AdhkarIndexRoute
   '/hadith/': typeof HadithIndexRoute
+  '/knowledge/': typeof KnowledgeIndexRoute
   '/quran-audio/': typeof QuranAudioIndexRoute
   '/quran-english/': typeof QuranEnglishIndexRoute
   '/quran-tajweed/': typeof QuranTajweedIndexRoute
@@ -297,7 +306,6 @@ export interface FileRouteTypes {
     | '/duas'
     | '/favorites'
     | '/illuminated-book'
-    | '/knowledge'
     | '/notifications'
     | '/prayer-times'
     | '/privacy'
@@ -308,6 +316,7 @@ export interface FileRouteTypes {
     | '/adhkar/$category'
     | '/hadith/$book'
     | '/hadith/favorites'
+    | '/knowledge/play'
     | '/quran-audio/$number'
     | '/quran-english/$number'
     | '/quran-tajweed/$number'
@@ -316,6 +325,7 @@ export interface FileRouteTypes {
     | '/tafsir/$number'
     | '/adhkar/'
     | '/hadith/'
+    | '/knowledge/'
     | '/quran-audio/'
     | '/quran-english/'
     | '/quran-tajweed/'
@@ -329,7 +339,6 @@ export interface FileRouteTypes {
     | '/duas'
     | '/favorites'
     | '/illuminated-book'
-    | '/knowledge'
     | '/notifications'
     | '/prayer-times'
     | '/privacy'
@@ -340,6 +349,7 @@ export interface FileRouteTypes {
     | '/adhkar/$category'
     | '/hadith/$book'
     | '/hadith/favorites'
+    | '/knowledge/play'
     | '/quran-audio/$number'
     | '/quran-english/$number'
     | '/quran-tajweed/$number'
@@ -348,6 +358,7 @@ export interface FileRouteTypes {
     | '/tafsir/$number'
     | '/adhkar'
     | '/hadith'
+    | '/knowledge'
     | '/quran-audio'
     | '/quran-english'
     | '/quran-tajweed'
@@ -361,7 +372,6 @@ export interface FileRouteTypes {
     | '/duas'
     | '/favorites'
     | '/illuminated-book'
-    | '/knowledge'
     | '/notifications'
     | '/prayer-times'
     | '/privacy'
@@ -372,6 +382,7 @@ export interface FileRouteTypes {
     | '/adhkar/$category'
     | '/hadith/$book'
     | '/hadith/favorites'
+    | '/knowledge/play'
     | '/quran-audio/$number'
     | '/quran-english/$number'
     | '/quran-tajweed/$number'
@@ -380,6 +391,7 @@ export interface FileRouteTypes {
     | '/tafsir/$number'
     | '/adhkar/'
     | '/hadith/'
+    | '/knowledge/'
     | '/quran-audio/'
     | '/quran-english/'
     | '/quran-tajweed/'
@@ -394,7 +406,6 @@ export interface RootRouteChildren {
   DuasRoute: typeof DuasRoute
   FavoritesRoute: typeof FavoritesRoute
   IlluminatedBookRoute: typeof IlluminatedBookRoute
-  KnowledgeRoute: typeof KnowledgeRoute
   NotificationsRoute: typeof NotificationsRoute
   PrayerTimesRoute: typeof PrayerTimesRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -405,6 +416,7 @@ export interface RootRouteChildren {
   AdhkarCategoryRoute: typeof AdhkarCategoryRoute
   HadithBookRoute: typeof HadithBookRoute
   HadithFavoritesRoute: typeof HadithFavoritesRoute
+  KnowledgePlayRoute: typeof KnowledgePlayRoute
   QuranAudioNumberRoute: typeof QuranAudioNumberRoute
   QuranEnglishNumberRoute: typeof QuranEnglishNumberRoute
   QuranTajweedNumberRoute: typeof QuranTajweedNumberRoute
@@ -413,6 +425,7 @@ export interface RootRouteChildren {
   TafsirNumberRoute: typeof TafsirNumberRoute
   AdhkarIndexRoute: typeof AdhkarIndexRoute
   HadithIndexRoute: typeof HadithIndexRoute
+  KnowledgeIndexRoute: typeof KnowledgeIndexRoute
   QuranAudioIndexRoute: typeof QuranAudioIndexRoute
   QuranEnglishIndexRoute: typeof QuranEnglishIndexRoute
   QuranTajweedIndexRoute: typeof QuranTajweedIndexRoute
@@ -456,13 +469,6 @@ declare module '@tanstack/react-router' {
       path: '/illuminated-book'
       fullPath: '/illuminated-book'
       preLoaderRoute: typeof IlluminatedBookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/knowledge': {
-      id: '/knowledge'
-      path: '/knowledge'
-      fullPath: '/knowledge'
-      preLoaderRoute: typeof KnowledgeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notifications': {
@@ -547,6 +553,20 @@ declare module '@tanstack/react-router' {
       path: '/hadith/favorites'
       fullPath: '/hadith/favorites'
       preLoaderRoute: typeof HadithFavoritesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/knowledge/': {
+      id: '/knowledge/'
+      path: '/knowledge'
+      fullPath: '/knowledge/'
+      preLoaderRoute: typeof KnowledgeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/knowledge/play': {
+      id: '/knowledge/play'
+      path: '/knowledge/play'
+      fullPath: '/knowledge/play'
+      preLoaderRoute: typeof KnowledgePlayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/quran-audio/': {
@@ -642,7 +662,6 @@ const rootRouteChildren: RootRouteChildren = {
   DuasRoute: DuasRoute,
   FavoritesRoute: FavoritesRoute,
   IlluminatedBookRoute: IlluminatedBookRoute,
-  KnowledgeRoute: KnowledgeRoute,
   NotificationsRoute: NotificationsRoute,
   PrayerTimesRoute: PrayerTimesRoute,
   PrivacyRoute: PrivacyRoute,
@@ -653,6 +672,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdhkarCategoryRoute: AdhkarCategoryRoute,
   HadithBookRoute: HadithBookRoute,
   HadithFavoritesRoute: HadithFavoritesRoute,
+  KnowledgePlayRoute: KnowledgePlayRoute,
   QuranAudioNumberRoute: QuranAudioNumberRoute,
   QuranEnglishNumberRoute: QuranEnglishNumberRoute,
   QuranTajweedNumberRoute: QuranTajweedNumberRoute,
@@ -661,6 +681,7 @@ const rootRouteChildren: RootRouteChildren = {
   TafsirNumberRoute: TafsirNumberRoute,
   AdhkarIndexRoute: AdhkarIndexRoute,
   HadithIndexRoute: HadithIndexRoute,
+  KnowledgeIndexRoute: KnowledgeIndexRoute,
   QuranAudioIndexRoute: QuranAudioIndexRoute,
   QuranEnglishIndexRoute: QuranEnglishIndexRoute,
   QuranTajweedIndexRoute: QuranTajweedIndexRoute,
