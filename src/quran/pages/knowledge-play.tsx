@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { CheckCircle2, XCircle, Lock, ArrowLeft, ArrowRight, RotateCcw, Star, Flame, Zap, Lightbulb, PartyPopper } from "lucide-react";
+import { CheckCircle2, XCircle, Lock, ArrowLeft, ArrowRight, RotateCcw, Star, Flame, Zap, Lightbulb, PartyPopper, Trophy } from "lucide-react";
 import { Button } from "@/quran/components/ui/button";
 import { useLanguage } from "@/quran/components/language-provider";
 import { useKnowledge } from "@/quran/components/knowledge-provider";
 import { getCategory } from "@/quran/data/knowledge-categories";
 import { isStageUnlocked } from "@/quran/lib/knowledge-progress";
-import type { AppText, QuizCategoryId } from "@/quran/lib/knowledge-types";
+import { STAGE_COMPLETE_POINTS, type AppText, type QuizCategoryId } from "@/quran/lib/knowledge-types";
 export const PASS_SCORE = 7;
 export default function QuizPlay({ category, level, stage }: { category: QuizCategoryId; level: number; stage: number }) {
   const { language, dir } = useLanguage();
@@ -33,6 +33,7 @@ export default function QuizPlay({ category, level, stage }: { category: QuizCat
       <div className="flex gap-2 text-accent">{[1, 2, 3].map(n => <Star key={n} className={`size-7 ${score >= n * 3 ? "fill-current" : "opacity-30"}`} />)}</div>
       <h1 className="font-serif text-3xl font-bold text-primary">{passed ? tr("أحسنت! اجتزت المرحلة", "Well done! Stage passed") : tr("اقتربت! حاول مرة أخرى", "So close! Try again")}</h1>
       <p className="text-2xl font-bold text-primary">{score}/{questions.length}</p>
+      {passed && <p className="quiz-stage-reward inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold"><Trophy className="size-4" />{tr(`+${STAGE_COMPLETE_POINTS} نقطة`, `+${STAGE_COMPLETE_POINTS} points`)}</p>}
       {!passed && <p className="text-sm text-muted-foreground">{tr(`تحتاج ${PASS_SCORE} إجابات صحيحة للاجتياز`, `You need ${PASS_SCORE} correct answers to pass`)}</p>}
       <div className="flex flex-wrap justify-center gap-3">{!passed && <Button onClick={() => { setIndex(0); setScore(0); setStreak(0); setChosen(null); setFinished(false); }}><RotateCcw />{tr("إعادة المرحلة", "Retry stage")}</Button>}{back}</div>
     </main>;

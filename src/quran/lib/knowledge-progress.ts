@@ -4,6 +4,7 @@ import {
   MAX_OPEN_LEVELS,
   LEVELS_PER_CATEGORY,
   STAGES_PER_LEVEL,
+  STAGE_COMPLETE_POINTS,
   type QuizCategoryId,
 } from "./knowledge-types";
 
@@ -75,6 +76,8 @@ export function completeStage(
   if (previous.includes(stage)) return progress;
   const next: KnowledgeProgress = {
     ...progress,
+    // A stage is rewarded only the first time it is passed.
+    points: progress.points + STAGE_COMPLETE_POINTS,
     completedStages: { ...progress.completedStages, [key]: [...previous, stage].sort((a, b) => a - b) },
   };
   return (next.completedStages[key]?.length ?? 0) >= STAGES_PER_LEVEL
