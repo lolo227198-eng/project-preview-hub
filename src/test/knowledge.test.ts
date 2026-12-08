@@ -35,13 +35,13 @@ describe("knowledge game rules", () => {
     expect(sanitizeKnowledgeProgress(p).completedStages["fiqh:5"]).toHaveLength(5);
     expect(sanitizeKnowledgeProgress(p).unlocked.fiqh).toContain(5);
   });
-  it("passing a stage awards 60 points once, never twice", () => {
+  it("passing a stage awards 20 points once, never twice", () => {
     let p = completeStage(defaultKnowledgeProgress(), "fiqh", 1, 1);
-    expect(p.points).toBe(60);
+    expect(p.points).toBe(20);
     p = completeStage(p, "fiqh", 1, 1);
-    expect(p.points).toBe(60);
+    expect(p.points).toBe(20);
     p = completeStage(p, "fiqh", 1, 2);
-    expect(p.points).toBe(120);
+    expect(p.points).toBe(40);
     expect(completeStage(defaultKnowledgeProgress(), "fiqh", 3, 1).points).toBe(0);
   });
   it("finishing a level opens the next", () => {
