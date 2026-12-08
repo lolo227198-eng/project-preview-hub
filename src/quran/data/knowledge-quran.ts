@@ -82,6 +82,6 @@ function generate(offset: number, perLevel: number) {
 }
 
 export const quranQuestions = generate(0, 50);
-export const quranLevels = makeLevels("quran", quranQuestions);
 /** Extra Quran questions for the mixed section, 25 per difficulty. */
 export const quranExtra = generate(1000, 25);
+export const quranLevels = makeLevels("quran", [...quranQuestions, ...quranExtra, ...generate(2000, 120)]);

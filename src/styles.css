@@ -639,3 +639,8 @@
 .quiz-stage, .quiz-answer { transition: transform 150ms ease, background-color 150ms ease; }
 .quiz-stage:active, .quiz-answer:active { transform: translateY(2px); }
 @media (prefers-reduced-motion: reduce) { .quiz-stage, .quiz-answer { transition: none; } }
+
+.quiz-category-icon { background: hsl(var(--accent) / .14); color: hsl(var(--accent)); transition: transform .2s; }
+.quiz-category-active .quiz-category-icon { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); transform: scale(1.1); }
+.quiz-streak { background: hsl(var(--quiz-expert) / .15); color: hsl(var(--quiz-expert)); animation: quiz-pop .35s ease-out; }
+@keyframes quiz-pop { 0% { transform: scale(.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }

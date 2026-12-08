@@ -37,7 +37,9 @@ export function question(
 /** Recall for easy; ordered two-fact reasoning for hard; ordered three-fact reasoning for very hard.
  * Each stage contains exactly 3 easy, 4 hard and 3 very-hard questions, independent of level.
  * Later levels draw further into the detailed source bank. */
-export function makeLevels(category: QuizCategoryId, questions: QuizQuestion[]): QuizLevel[] {
+export function makeLevels(category: QuizCategoryId, source: QuizQuestion[]): QuizLevel[] {
+  const seen = new Set<string>();
+  const questions = source.filter(q => { const key = `${q.prompt.ar}|${q.options[q.correct]?.ar}`; if (seen.has(key)) return false; seen.add(key); return true; });
   if (questions.length < 100) throw new Error(`Insufficient question bank: ${category}`);
   const at = (index: number) => {
     const q = questions[index % questions.length];

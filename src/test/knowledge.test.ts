@@ -54,3 +54,12 @@ describe("knowledge game rules", () => {
     expect(claimDailyReward(p, true).points).toBe(5);
   });
 });
+
+describe("question variety", () => {
+  it("never repeats a question inside a level", () => {
+    for (const c of quizCategories) for (const l of c.levels) {
+      const keys = l.stages.flat().map(q => `${q.prompt.ar}|${q.options[q.correct]?.ar}`);
+      expect(new Set(keys).size).toBe(keys.length);
+    }
+  });
+});

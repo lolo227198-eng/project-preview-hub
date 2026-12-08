@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Lock, CheckCircle2, Play, Coins, Clapperboard, ArrowLeft, ArrowRight, Trophy, BookOpen, Landmark, Sparkles, GraduationCap, Flag } from "lucide-react";
+import { Lock, CheckCircle2, Play, Coins, Clapperboard, ArrowLeft, ArrowRight, Trophy, BookOpen, Landmark, Sparkles, GraduationCap, Flag, Sprout, Compass, Swords, Medal, Crown, Star, Flame } from "lucide-react";
 import { Button } from "@/quran/components/ui/button";
 import { useLanguage } from "@/quran/components/language-provider";
 import { useKnowledge } from "@/quran/components/knowledge-provider";
@@ -8,6 +8,7 @@ import { quizCategories, getCategory } from "@/quran/data/knowledge-categories";
 import { LEVEL_UNLOCK_COST, REWARDED_AD_POINTS, STAGES_PER_LEVEL, type AppText, type QuizCategoryId } from "@/quran/lib/knowledge-types";
 import { checkPointUnlock, completedLevels, isStageUnlocked } from "@/quran/lib/knowledge-progress";
 import { adsAvailable, showRewarded } from "@/quran/lib/ads";
+const levelIcons = [Sprout, Compass, Swords, Medal, Crown];
 const categoryIcons = { fiqh: GraduationCap, quran: BookOpen, history: Landmark, mixed: Sparkles };
 
 export default function KnowledgePage() {
@@ -46,7 +47,7 @@ export default function KnowledgePage() {
       <header className="mb-6 text-center">
         <span className="quiz-trophy mx-auto mb-3 grid size-14 place-items-center rounded-full"><Trophy className="size-7" /></span>
         <h1 className="font-serif text-3xl font-bold text-primary">{tr("ألغاز دينية وإسلامية", "Islamic Quizzes & Riddles")}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{tr("رحلتك إلى لقب بطل المعرفة", "Your journey to knowledge champion")}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{tr("رحلتك إلى لقب بطل المعرفة", "Your journey to knowledge champion")}</p><p className="mt-2 inline-flex items-center gap-1 rounded-full bg-accent/10 px-3 py-1 text-xs font-bold text-accent"><Flame className="size-4" />{tr("كل مرحلة تقرّبك من التاج 👑", "Every stage brings you closer to the crown 👑")}</p>
       </header>
       <section className="mb-6 flex flex-wrap items-center justify-between gap-3 border-y border-border py-4">
         <div className="flex items-center gap-3"><Coins className="size-7 text-accent" /><div><p className="text-xs text-muted-foreground">{tr("رصيد النقاط", "Your points")}</p><p className="text-2xl font-bold text-primary" data-testid="knowledge-points">{progress.points}</p></div></div>
@@ -55,7 +56,7 @@ export default function KnowledgePage() {
       <div className="mb-4 grid grid-cols-4 gap-2" role="tablist" aria-label={tr("الأقسام", "Categories")}>
         {quizCategories.map(c => { const Icon = categoryIcons[c.id]; return (
           <Button key={c.id} role="tab" aria-selected={c.id === active} variant="ghost" onClick={() => { setActive(c.id); setNotice(""); }}
-            className={`quiz-category h-auto min-w-0 flex-col whitespace-normal px-1 py-3 text-xs ${c.id === active ? "quiz-category-active" : ""}`}><Icon className="size-5" /><span>{L(c.title)}</span></Button>
+            className={`quiz-category h-auto min-w-0 flex-col whitespace-normal px-1 py-3 text-xs ${c.id === active ? "quiz-category-active" : ""}`}><span className="quiz-category-icon grid size-9 place-items-center rounded-full"><Icon className="size-5" /></span><span>{L(c.title)}</span></Button>
         ); })}
       </div>
       <p className="mb-4 text-center text-sm text-muted-foreground">{L(category.description)}</p>
@@ -71,15 +72,15 @@ export default function KnowledgePage() {
           return (
             <article key={level.number} className={`quiz-level rounded-lg border p-4 ${open ? "border-border bg-card" : "border-dashed border-border bg-muted/25"}`} data-level={level.number}>
               <div className="mb-4 flex items-center gap-3">
-                <span className={`quiz-level-number grid size-11 shrink-0 place-items-center rounded-full text-lg font-bold ${!open ? "opacity-50" : ""}`}>{finished ? <CheckCircle2 className="size-6" /> : level.number}</span>
-                <div className="min-w-0 flex-1"><h2 className="font-bold text-primary">{tr(`المستوى ${level.number}`, `Level ${level.number}`)} · {L(level.difficulty)}</h2><p className="mt-1 text-xs text-muted-foreground">{tr(`${stagesDone.length} من ${STAGES_PER_LEVEL} مراحل مكتملة`, `${stagesDone.length} of ${STAGES_PER_LEVEL} stages complete`)}</p></div>
+                <span className={`quiz-level-number grid size-11 shrink-0 place-items-center rounded-full text-lg font-bold ${!open ? "opacity-50" : ""}`}>{(() => { const LevelIcon = levelIcons[level.number - 1] ?? Star; return finished ? <CheckCircle2 className="size-6" /> : <LevelIcon className="size-6" />; })()}</span>
+                <div className="min-w-0 flex-1"><h2 className="font-bold text-primary">{tr(`المستوى ${level.number}`, `Level ${level.number}`)} · {L(level.difficulty)}</h2><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-accent transition-all" style={{ width: `${stagesDone.length / STAGES_PER_LEVEL * 100}%` }} /></div><p className="mt-1 text-xs text-muted-foreground">{tr(`${stagesDone.length} من ${STAGES_PER_LEVEL} مراحل مكتملة`, `${stagesDone.length} of ${STAGES_PER_LEVEL} stages complete`)}</p></div>
                 {!open ? <Lock className="size-5 text-muted-foreground" /> : finished ? <Trophy className="size-5 text-accent" /> : <Flag className="size-5 text-accent" />}
               </div>
               {open ? <div className="grid grid-cols-5 gap-2">
                 {Array.from({ length: STAGES_PER_LEVEL }, (_, i) => i + 1).map(stage => {
                   const can = isStageUnlocked(progress, active, level.number, stage);
                   const ok = stagesDone.includes(stage);
-                  return can ? <Button asChild key={stage} variant="ghost" className={`quiz-stage h-auto aspect-square flex-col gap-1 px-0 ${ok ? "quiz-stage-done" : "quiz-stage-ready"}`}><Link to="/knowledge/play" search={{ c: active, l: level.number, s: stage }} aria-label={tr(`المرحلة ${stage}`, `Stage ${stage}`)}>{ok ? <CheckCircle2 /> : <Play />}{stage}</Link></Button>
+                  return can ? <Button asChild key={stage} variant="ghost" className={`quiz-stage h-auto aspect-square flex-col gap-1 px-0 ${ok ? "quiz-stage-done" : "quiz-stage-ready"}`}><Link to="/knowledge/play" search={{ c: active, l: level.number, s: stage }} aria-label={tr(`المرحلة ${stage}`, `Stage ${stage}`)}>{ok ? <Star className="fill-current" /> : <Play className="fill-current" />}{stage}</Link></Button>
                     : <span key={stage} className="flex aspect-square flex-col items-center justify-center gap-1 rounded-lg bg-muted/60 text-sm text-muted-foreground"><Lock className="size-4" />{stage}</span>;
                 })}
               </div> : <Button onClick={buy} variant="ghost" className="h-auto w-full whitespace-normal border border-border bg-background py-3 text-center text-xs leading-6 text-primary"><Coins />{tr(`أنهِ السابق أو افتحه بـ ${LEVEL_UNLOCK_COST} نقطة`, `Finish the previous level or unlock for ${LEVEL_UNLOCK_COST} points`)}</Button>}
