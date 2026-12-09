@@ -44,7 +44,7 @@ export default function QuizPlay({ category, level, stage }: { category: QuizCat
     if (index + 1 >= questions.length) { if (score >= PASS_SCORE) finishStage(category, level, stage); setFinished(true); return; }
     setIndex(index + 1); setChosen(null);
   }
-  const difficulty = q.difficulty === "hard" ? tr("صعب", "Hard") : q.difficulty === "very-hard" ? tr("صعب جدًا", "Very hard") : tr("سهل", "Easy");
+  const difficulty = q.difficulty === "hard" ? tr("صعب", "Hard") : q.difficulty === "very-hard" ? tr("صعب جدًا", "Very hard") : tr("متوسط", "Medium");
   return <main dir={dir} className="quiz-screen mx-auto min-h-screen max-w-xl px-1 pb-[calc(3rem+var(--ad-banner-height,0px))] pt-3">
     <div className="mb-4 flex items-center justify-between gap-2">{back}<span className="flex items-center gap-3 text-sm font-bold">{streak >= 2 && <span className="quiz-streak flex items-center gap-1 rounded-full px-2 py-0.5"><Flame className="size-4" />{streak}</span>}<span className="flex items-center gap-1 text-accent"><Star className="size-4 fill-current" />{score}</span></span></div>
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>{L(cat.title)} · {tr(`المستوى ${level} · المرحلة ${stage}`, `Level ${level} · Stage ${stage}`)}</span><span>{index + 1}/{questions.length}</span></div>

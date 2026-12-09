@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkPointUnlock, claimDailyReward, completeStage, defaultKnowledgeProgress, markDailyShown, shouldShowDaily, initializeDailyClock, sanitizeKnowledgeProgress } from "@/quran/lib/knowledge-progress";
 import { quizCategories } from "@/quran/data/knowledge-categories";
+import { questionBanks } from "@/quran/data/knowledge-bank";
 
 const finishLevel = (p: ReturnType<typeof defaultKnowledgeProgress>, level: number) =>
   [1, 2, 3, 4, 5].reduce((acc, s) => completeStage(acc, "fiqh", level, s), p);
@@ -12,12 +13,19 @@ describe("knowledge game rules", () => {
       for (const l of c.levels) { expect(l.stages).toHaveLength(5); for (const s of l.stages) expect(s).toHaveLength(10); }
     }
   });
-  it("each stage is 30% easy, 40% hard and 30% very hard", () => {
-    for (const category of quizCategories) for (const level of category.levels) for (const stage of level.stages) {
-      expect(stage.filter(q => q.difficulty === "easy")).toHaveLength(3);
-      expect(stage.filter(q => q.difficulty === "hard")).toHaveLength(4);
-      expect(stage.filter(q => q.difficulty === "very-hard")).toHaveLength(3);
-      for (const q of stage) { expect(q.options).toHaveLength(3); expect(q.correct).toBeGreaterThanOrEqual(0); expect(q.correct).toBeLessThan(3); }
+  it("preserves the supplied difficulty totals in every section", () => {
+    const expected = {
+      fiqh: { medium: 88, hard: 82, "very-hard": 80 },
+      quran: { medium: 84, hard: 83, "very-hard": 83 },
+      history: { medium: 96, hard: 73, "very-hard": 81 },
+      mixed: { medium: 91, hard: 81, "very-hard": 78 },
+    };
+    for (const category of quizCategories) {
+      const questions = category.levels.flatMap(level => level.stages.flat());
+      for (const difficulty of ["medium", "hard", "very-hard"] as const) {
+        expect(questions.filter(q => q.difficulty === difficulty)).toHaveLength(expected[category.id][difficulty]);
+      }
+      for (const q of questions) { expect(q.options).toHaveLength(3); expect(q.correct).toBeGreaterThanOrEqual(0); expect(q.correct).toBeLessThan(3); }
     }
   });
   it("first launch starts the clock without showing a daily question", () => {
@@ -35,13 +43,13 @@ describe("knowledge game rules", () => {
     expect(sanitizeKnowledgeProgress(p).completedStages["fiqh:5"]).toHaveLength(5);
     expect(sanitizeKnowledgeProgress(p).unlocked.fiqh).toContain(5);
   });
-  it("passing a stage awards 20 points once, never twice", () => {
+  it("passing a stage awards 60 points once, never twice", () => {
     let p = completeStage(defaultKnowledgeProgress(), "fiqh", 1, 1);
-    expect(p.points).toBe(20);
+    expect(p.points).toBe(60);
     p = completeStage(p, "fiqh", 1, 1);
-    expect(p.points).toBe(20);
+    expect(p.points).toBe(60);
     p = completeStage(p, "fiqh", 1, 2);
-    expect(p.points).toBe(40);
+    expect(p.points).toBe(120);
     expect(completeStage(defaultKnowledgeProgress(), "fiqh", 3, 1).points).toBe(0);
   });
   it("finishing a level opens the next", () => {
@@ -65,10 +73,14 @@ describe("knowledge game rules", () => {
 });
 
 describe("question variety", () => {
-  it("never repeats a question inside a level", () => {
-    for (const c of quizCategories) for (const l of c.levels) {
-      const keys = l.stages.flat().map(q => `${q.prompt.ar}|${q.options[q.correct]?.ar}`);
-      expect(new Set(keys).size).toBe(keys.length);
+  it("uses every one of the 250 supplied questions exactly once in each section", () => {
+    for (const category of quizCategories) {
+      const bank = questionBanks[category.id];
+      const staged = category.levels.flatMap(level => level.stages.flat());
+      expect(bank).toHaveLength(250);
+      expect(staged).toHaveLength(250);
+      expect(new Set(staged.map(question => question.id)).size).toBe(250);
+      expect(staged.map(question => question.id).sort()).toEqual(bank.map(question => question.id).sort());
     }
   });
 });

@@ -630,10 +630,10 @@
 .quiz-level[data-level="5"] .quiz-level-number { color: hsl(var(--primary-foreground)); background: hsl(var(--primary)); }
 .quiz-stage-done, .quiz-answer-correct { color: hsl(var(--quiz-easy)); background: hsl(var(--quiz-easy-surface)); border-color: hsl(var(--quiz-easy) / .5); }
 .quiz-stage-ready { border: 1px solid hsl(var(--quiz-hard) / .2); box-shadow: 0 3px 0 hsl(var(--quiz-hard) / .18); }
-.quiz-easy-text { color: hsl(var(--quiz-easy)); }
+.quiz-easy-text, .quiz-medium-text { color: hsl(var(--quiz-easy)); }
 .quiz-hard-text { color: hsl(var(--quiz-hard)); }
 .quiz-expert-text { color: hsl(var(--quiz-expert)); }
-.quiz-easy { color: hsl(var(--quiz-easy)); background: hsl(var(--quiz-easy-surface)); }
+.quiz-easy, .quiz-medium { color: hsl(var(--quiz-easy)); background: hsl(var(--quiz-easy-surface)); }
 .quiz-hard { color: hsl(var(--quiz-hard)); background: hsl(var(--quiz-hard-surface)); }
 .quiz-very-hard { color: hsl(var(--quiz-expert)); background: hsl(var(--quiz-expert-surface)); }
 .quiz-stage, .quiz-answer { transition: transform 150ms ease, background-color 150ms ease; }

@@ -1,5 +1,6 @@
 # Tasks
 
+- [x] Replace generated quiz banks with the uploaded 1,000 Arabic questions: exactly 250 per category, 5 levels × 5 stages × 10 questions, original difficulty totals, no repeated or omitted questions; verified a full stage and 60-point reward.
 - [x] Move and match quiz button, five levels with 30/40/30 difficulty, playful quiz screens and back navigation, manual-only language, suppress first-launch daily window; verified mobile/desktop, full stage completion, reload and daily return.
 
 - [x] Knowledge game (stage pass = 7/10): four categories; five levels per category with 30/40/30 easy/hard/very-hard questions per stage; five sequential 10-question stages per level; at most two unfinished levels available; completion or 300 points unlocks; daily alternating machine/orb question awards 5 points; rewarded ad awards 30; no level-answer points; question play is banner-only; verify full flow.

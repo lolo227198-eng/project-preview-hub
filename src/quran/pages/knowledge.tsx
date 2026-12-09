@@ -20,6 +20,10 @@ export default function KnowledgePage() {
   const [notice, setNotice] = useState("");
   const [watching, setWatching] = useState(false);
   const category = getCategory(active);
+  const difficultyCounts = { medium: 0, hard: 0, "very-hard": 0 };
+  for (const question of category.levels.flatMap(level => level.stages.flat())) {
+    if (question.difficulty) difficultyCounts[question.difficulty] += 1;
+  }
   const done = new Set(completedLevels(progress, active));
   const unlock = checkPointUnlock(progress, active);
   const Back = dir === "rtl" ? ArrowRight : ArrowLeft;
@@ -61,7 +65,7 @@ export default function KnowledgePage() {
       </div>
       <p className="mb-4 text-center text-sm text-muted-foreground">{L(category.description)}</p>
       <div className="mb-6 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs font-semibold">
-        <span className="quiz-easy-text">● {tr("30% سهل", "30% easy")}</span><span className="quiz-hard-text">● {tr("40% صعب", "40% hard")}</span><span className="quiz-expert-text">● {tr("30% صعب جدًا", "30% very hard")}</span>
+        <span className="quiz-medium-text">● {tr(`${difficultyCounts.medium} متوسط`, `${difficultyCounts.medium} medium`)}</span><span className="quiz-hard-text">● {tr(`${difficultyCounts.hard} صعب`, `${difficultyCounts.hard} hard`)}</span><span className="quiz-expert-text">● {tr(`${difficultyCounts["very-hard"]} صعب جدًا`, `${difficultyCounts["very-hard"]} very hard`)}</span>
       </div>
       {notice && <p className="mb-4 rounded-lg bg-accent/10 p-3 text-center text-sm text-primary" role="status">{notice}</p>}
       <div className="space-y-4">
