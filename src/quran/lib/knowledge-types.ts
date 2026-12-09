@@ -18,7 +18,7 @@ export const QUESTIONS_PER_STAGE = 10;
 export const MAX_OPEN_LEVELS = 2;
 export const LEVEL_UNLOCK_COST = 300;
 export const DAILY_QUESTION_POINTS = 5;
-export const STAGE_COMPLETE_POINTS = 60;
+export const STAGE_COMPLETE_POINTS = 30;
 export const REWARDED_AD_POINTS = 30;
 export const text = (ar: string, en: string): AppText => ({ ar, en });
 
