@@ -52,3 +52,4 @@ use the editor.
 
 - Build all quiz levels from shared bank templates with explicit per-question difficulty and stage quotas, so content, progression and saved levels use the same rules.
 - Initialize the daily question clock when local progress is first loaded without incrementing the display count, so startup cannot compete with first-run onboarding.
+- Android releases use an AAB with a fast-follow Play Asset Delivery recitations pack; prepare it after the static build and before Capacitor sync so audio is not duplicated in the base download. Web assets stay unchanged. Re-query pack locations on each launch because Play can relocate packs.

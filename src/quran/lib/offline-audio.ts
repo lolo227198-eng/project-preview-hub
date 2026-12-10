@@ -1,4 +1,6 @@
 
+import { isNativeRecitationDelivery, localRecitationFile } from "./recitation-assets";
+
 export type RecitationType = "murattal" | "tajweed";
 
 const AUDIO_CACHE_NAME = "quran-recitation-audio-v1";
@@ -9,7 +11,7 @@ const SPLIT_MURATTAL: Record<number, number> = { 2: 3, 3: 2, 4: 2 };
 
 function getSplitParts(number: number) {
   const count = SPLIT_MURATTAL[number];
-  return count ? Array.from({ length: count }, (_, i) => `/audio/murattal/${number}.part${i}`) : null;
+  return count ? Array.from({ length: count }, (_, i) => localRecitationFile(`${number}.part${i}`)) : null;
 }
 
 async function fetchSplitBlob(parts: string[], onProgress?: (p: number) => void, signal?: AbortSignal) {
@@ -29,7 +31,7 @@ export function isSplitMurattal(number: number) {
 
 /** Murattal recitations bundled with the app itself. */
 export function getLocalMurattalUrl(number: number) {
-  return `/audio/murattal/${number}.mp3`;
+  return localRecitationFile(`${number}.mp3`);
 }
 
 export function getRecitationUrl(type: RecitationType, number: number) {
@@ -49,6 +51,7 @@ async function getAudioCache() {
 }
 
 export async function isRecitationCached(type: RecitationType, number: number) {
+  if (type === "murattal" && isNativeRecitationDelivery()) return true;
   const cache = await getAudioCache();
   return Boolean(await cache.match(getRecitationUrl(type, number)));
 }
@@ -59,6 +62,10 @@ export async function downloadRecitation(
   onProgress?: (progress: number | null) => void,
   signal?: AbortSignal,
 ) {
+  if (type === "murattal" && isNativeRecitationDelivery()) {
+    onProgress?.(100);
+    return;
+  }
   const url = getRecitationUrl(type, number);
   const cache = await getAudioCache();
   const splitParts = type === "murattal" ? getSplitParts(number) : null;
@@ -131,12 +138,17 @@ export async function downloadAllRecitations(
 }
 
 export async function removeCachedRecitation(type: RecitationType, number: number) {
+  if (type === "murattal" && isNativeRecitationDelivery()) return;
   const cache = await getAudioCache();
   await cache.delete(getRecitationUrl(type, number));
   window.dispatchEvent(new Event("quran-offline-audio-updated"));
 }
 
 export async function getCachedAudioObjectUrl(type: RecitationType, number: number) {
+  if (type === "murattal" && isNativeRecitationDelivery()) {
+    const parts = getSplitParts(number);
+    return parts ? URL.createObjectURL(await fetchSplitBlob(parts)) : getLocalMurattalUrl(number);
+  }
   const cache = await getAudioCache();
   const response = await cache.match(getRecitationUrl(type, number));
   if (!response) {

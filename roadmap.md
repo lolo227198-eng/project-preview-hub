@@ -1,5 +1,8 @@
 # Tasks
 
+- [x] Separate native murattal files into a Google Play fast-follow asset pack and add a bilingual preparation progress dialog; preserve web playback.
+- [ ] Verify actual Google Play download size, automatic delivery, interruption/resume and offline playback on a Play-installed Android release — requires a signed AAB and Google Play internal testing on a device.
+
 - [x] Replace generated quiz banks with the uploaded 1,000 Arabic questions: exactly 250 per category, 5 levels × 5 stages × 10 questions, original difficulty totals, no repeated or omitted questions; verified a full stage and 60-point reward.
 - [x] Move and match quiz button, five levels with 30/40/30 difficulty, playful quiz screens and back navigation, manual-only language, suppress first-launch daily window; verified mobile/desktop, full stage completion, reload and daily return.
 

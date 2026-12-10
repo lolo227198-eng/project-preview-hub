@@ -33,6 +33,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(RecitationAssetsPlugin.class);
         super.onCreate(savedInstanceState);
         preserveWebColors();
         startedAt = System.currentTimeMillis();

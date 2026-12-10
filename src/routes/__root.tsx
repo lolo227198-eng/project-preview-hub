@@ -19,6 +19,7 @@ import { StartupScreen } from "../quran/components/startup-screen";
 import { LanguageProvider } from "../quran/components/language-provider";
 import { KnowledgeProvider } from "../quran/components/knowledge-provider";
 import { DailyQuestion } from "../quran/components/daily-question";
+import { AppPreparation } from "../quran/components/app-preparation";
 
 function NotFoundComponent() {
   return (
@@ -138,6 +139,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
+      <AppPreparation />
       <KnowledgeProvider>
       <TooltipProvider>
         <Layout>
