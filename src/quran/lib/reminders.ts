@@ -39,6 +39,8 @@ async function exactAllowed(fromUser: boolean) {
 
 export async function requestPermission(): Promise<boolean> {
   if (!isNativeApp()) return false;
+  const current = await LocalNotifications.checkPermissions();
+  if (current.display === "granted") return true;
   const res = await LocalNotifications.requestPermissions();
   return res.display === "granted";
 }

@@ -15,6 +15,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import androidx.appcompat.app.AppCompatDelegate;
 
 /**
  * Shows the same startup artwork as the web app (portrait art with its own dot ring spinning)
@@ -33,6 +34,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
         registerPlugin(RecitationAssetsPlugin.class);
         super.onCreate(savedInstanceState);
         preserveWebColors();
@@ -93,9 +95,11 @@ public class MainActivity extends BridgeActivity {
     private void preserveWebColors() {
         if (getBridge() == null || getBridge().getWebView() == null) return;
         WebView webView = getBridge().getWebView();
+        WebSettings settings = webView.getSettings();
+        // Ignore Android's font-scale/display-size overrides so CSS keeps its authored dimensions.
+        settings.setTextZoom(100);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             webView.setForceDarkAllowed(false);
-            WebSettings settings = webView.getSettings();
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 settings.setAlgorithmicDarkeningAllowed(false);
             } else {

@@ -16,10 +16,28 @@ export default function Notifications() {
 
   useEffect(() => {
     setS(loadSettings());
-    setNative(isNativeApp());
+    const onNative = isNativeApp();
+    setNative(onNative);
+    // Opening reminder settings is the point at which notifications are used.
+    if (onNative) {
+      requestPermission().then((granted) => {
+        if (!granted) setMsg(tr("يرجى السماح للتطبيق بالإشعارات من إعدادات الهاتف."));
+      }).catch(() => setMsg(tr("تعذّر طلب إذن الإشعارات. حاول مرة أخرى.")));
+    }
   }, []);
 
   const set = <K extends keyof ReminderSettings>(k: K, v: ReminderSettings[K]) => setS((p) => ({ ...p, [k]: v }));
+
+  async function changeReminder(k: "morningEnabled" | "eveningEnabled" | "halfHourlyEnabled", enabled: boolean) {
+    set(k, enabled);
+    if (!enabled || !native) return;
+    try {
+      if (!(await requestPermission())) setMsg(tr("يرجى السماح للتطبيق بالإشعارات من إعدادات الهاتف."));
+      else setMsg("");
+    } catch {
+      setMsg(tr("تعذّر طلب إذن الإشعارات. حاول مرة أخرى."));
+    }
+  }
 
   async function save() {
     saveSettings(s);
@@ -39,7 +57,10 @@ export default function Notifications() {
       <span className="font-semibold text-foreground">{label}</span>
       <div className="flex items-center gap-3">
         {time && <Input type="time" className="w-28" value={s[time] as string} onChange={(e) => set(time, e.target.value as never)} />}
-        <Switch checked={s[k] as boolean} onCheckedChange={(v) => set(k, v as never)} />
+        <Switch checked={s[k] as boolean} onCheckedChange={(v) => {
+          if (k === "morningEnabled" || k === "eveningEnabled" || k === "halfHourlyEnabled") void changeReminder(k, v);
+          else set(k, v as never);
+        }} />
       </div>
     </div>
   );

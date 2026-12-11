@@ -2,6 +2,7 @@ import { useLanguage } from "@/quran/components/language-provider";
 import { useState, useEffect } from "react";
 import { Link } from "@/quran/wouter-shim";
 import { ChevronRight } from "lucide-react";
+import { getDeviceCoordinates } from "@/quran/lib/device-location";
 
 interface PrayerTimes {
   Fajr: string;
@@ -76,46 +77,49 @@ function PrayerTimesContent() {
   }, []);
 
   useEffect(() => {
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const { latitude, longitude } = pos.coords;
-        try {
-          // Fetch prayer times
-          const res = await fetch(
-            `https://api.aladhan.com/v1/timings?latitude=${latitude}&longitude=${longitude}&method=4`
-          );
-          if (!res.ok) throw new Error();
-          const data = await res.json();
-          const t = data.data.timings as PrayerTimes;
-          // Strip seconds from times
-          const cleaned: Partial<PrayerTimes> = {};
-          for (const key of prayerOrder) {
-            cleaned[key] = t[key].substring(0, 5);
-          }
-          setTimes(cleaned as PrayerTimes);
+    let active = true;
+    setLoading(true);
+    setError(null);
 
-          // Reverse geocode for city name
-          try {
-            const geoRes = await fetch(
-              `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&accept-language=${language}`
-            );
-            const geoData = await geoRes.json();
-            const addr = geoData.address;
-            setCity(addr.city || addr.town || addr.village || addr.county || "موقعك");
-          } catch {
-            setCity("موقعك");
-          }
-        } catch {
-          setError("تعذّر تحميل أوقات الصلاة. يرجى المحاولة لاحقاً.");
-        } finally {
+    async function loadPrayerTimes() {
+      let latitude: number;
+      let longitude: number;
+      try {
+        ({ latitude, longitude } = await getDeviceCoordinates({ enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 }));
+      } catch {
+        if (active) {
+          setError("يرجى السماح بالوصول إلى الموقع الجغرافي لعرض أوقات الصلاة.");
           setLoading(false);
         }
-      },
-      () => {
-        setError("يرجى السماح بالوصول إلى الموقع الجغرافي لعرض أوقات الصلاة.");
-        setLoading(false);
+        return;
       }
-    );
+
+      try {
+        const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${latitude}&longitude=${longitude}&method=4`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const t = data.data.timings as PrayerTimes;
+        const cleaned: Partial<PrayerTimes> = {};
+        for (const key of prayerOrder) cleaned[key] = t[key].substring(0, 5);
+        if (active) setTimes(cleaned as PrayerTimes);
+
+        try {
+          const geoRes = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&accept-language=${language}`);
+          const geoData = await geoRes.json();
+          const addr = geoData.address;
+          if (active) setCity(addr.city || addr.town || addr.village || addr.county || "موقعك");
+        } catch {
+          if (active) setCity("موقعك");
+        }
+      } catch {
+        if (active) setError("تعذّر تحميل أوقات الصلاة. يرجى المحاولة لاحقاً.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    void loadPrayerTimes();
+    return () => { active = false; };
   }, [language]);
 
   const nextPrayer = times ? getNextPrayer(times) : null;

@@ -37,6 +37,7 @@
 
 :root {
   color-scheme: light;
+  forced-color-adjust: none;
   --background:      0 0% 100%;
   --foreground:      142 25% 15%;
   --border:          39 24% 82%;
@@ -236,6 +237,11 @@
   body,
   #root {
     min-height: 100%;
+  }
+  html {
+    /* Match the web layout instead of Android WebView's automatic text boosting. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
   body {
     @apply bg-background text-foreground;

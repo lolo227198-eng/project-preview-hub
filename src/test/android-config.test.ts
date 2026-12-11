@@ -21,6 +21,31 @@ describe("Android preserves the web app's original colors", () => {
     expect(activity).toContain("settings.setAlgorithmicDarkeningAllowed(false)");
     expect(activity).toContain("settings.setForceDark(WebSettings.FORCE_DARK_OFF)");
   });
+
+  it("keeps Android in light mode and fixes WebView text scaling at 100 percent", () => {
+    const activity = read("android/app/src/main/java/app/lovable/quranreader/MainActivity.java");
+    const styles = read("src/styles.css");
+    expect(activity).toContain("AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)");
+    expect(activity).toContain("settings.setTextZoom(100)");
+    expect(styles).toContain("-webkit-text-size-adjust: 100%");
+    expect(styles).toContain("text-size-adjust: 100%");
+  });
+});
+
+describe("Android feature permissions", () => {
+  it("declares location and notification permissions for their native features", () => {
+    const manifest = read("android/app/src/main/AndroidManifest.xml");
+    expect(manifest).toContain('android:name="android.permission.ACCESS_COARSE_LOCATION"');
+    expect(manifest).toContain('android:name="android.permission.ACCESS_FINE_LOCATION"');
+    expect(manifest).toContain('android:name="android.permission.POST_NOTIFICATIONS"');
+  });
+
+  it("registers native geolocation with a portable project-relative path", () => {
+    const settings = read("android/capacitor.settings.gradle");
+    expect(settings).toContain("include ':capacitor-geolocation'");
+    expect(settings).toContain("new File('../node_modules/@capacitor/geolocation/android')");
+    expect(settings).not.toContain("/persist/");
+  });
 });
 
 describe("Android AdMob setup (app crashes on launch without it)", () => {

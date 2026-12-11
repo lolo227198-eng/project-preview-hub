@@ -4,6 +4,7 @@ import { Link } from "@/quran/wouter-shim";
 import { ChevronRight, Compass } from "lucide-react";
 import { Button } from "@/quran/components/ui/button";
 import { getQiblaAlignment, type QiblaAlignment } from "@/quran/lib/qibla-alignment";
+import { getDeviceCoordinates } from "@/quran/lib/device-location";
 
 const MECCA_LAT = 21.4225;
 const MECCA_LON = 39.8262;
@@ -43,24 +44,27 @@ function QiblaContent() {
   }, [qiblaAngle, compass, hasHeading]);
 
   useEffect(() => {
-    if (!navigator.geolocation) {
-      setLocationError(tr("هذا الجهاز لا يدعم تحديد الموقع الجغرافي."));
-      return;
-    }
-    navigator.geolocation.getCurrentPosition((pos) => {
-      const { latitude, longitude } = pos.coords;
-      setQiblaAngle(calcQibla(latitude, longitude));
-      const a = Math.sin(toRad(MECCA_LAT - latitude) / 2) ** 2 + Math.cos(toRad(latitude)) * Math.cos(toRad(MECCA_LAT)) * Math.sin(toRad(MECCA_LON - longitude) / 2) ** 2;
-      setDistance(Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)))));
-    }, () => setLocationError(tr("تعذّر الحصول على موقعك. يرجى السماح بالوصول إلى الموقع الجغرافي.")), { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+    let active = true;
+    setLocationError(null);
+    getDeviceCoordinates({ enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 })
+      .then(({ latitude, longitude }) => {
+        if (!active) return;
+        setQiblaAngle(calcQibla(latitude, longitude));
+        const a = Math.sin(toRad(MECCA_LAT - latitude) / 2) ** 2 + Math.cos(toRad(latitude)) * Math.cos(toRad(MECCA_LAT)) * Math.sin(toRad(MECCA_LON - longitude) / 2) ** 2;
+        setDistance(Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)))));
+      })
+      .catch(() => {
+        if (active) setLocationError(tr("تعذّر الحصول على موقعك. يرجى السماح بالوصول إلى الموقع الجغرافي."));
+      });
 
     if (typeof DeviceOrientationEvent === "undefined") {
       setOrientationError(tr("البوصلة غير متاحة على هذا الجهاز؛ الزاوية المعروضة محسوبة من الشمال حسب موقعك."));
-      return;
+    } else {
+      const requiresPermission = typeof (DeviceOrientationEvent as unknown as OrientationPermission).requestPermission === "function";
+      setNeedsPermission(requiresPermission);
+      if (!requiresPermission) setOrientationEnabled(true);
     }
-    const requiresPermission = typeof (DeviceOrientationEvent as unknown as OrientationPermission).requestPermission === "function";
-    setNeedsPermission(requiresPermission);
-    if (!requiresPermission) setOrientationEnabled(true);
+    return () => { active = false; };
   }, [language]);
 
   useEffect(() => {
